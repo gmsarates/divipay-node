@@ -14,7 +14,7 @@
   },
   "keywords": ["divipay", "pix", "cartao-de-credito", "pagamentos", "webhook", "cobranca"],
   "author": "",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "dependencies": {
     "axios": "^1.7.9"
   },
@@ -27,5 +27,12 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gmsarates/divipay-node.git"
   }
 }
