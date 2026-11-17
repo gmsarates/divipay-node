@@ -1,6 +1,6 @@
 {
   "name": "@gmsarates/divipay-node",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Cliente Node/TypeScript nao-oficial para a API da DiviPay, focado em cobrancas automatizadas (PIX, cartao de credito, Mercado Pago, lotes e webhooks).",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
