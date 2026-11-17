@@ -1,5 +1,22 @@
 export { DivipayClient } from "./divipay-client";
 export { DivipayHttpClient, DivipayClientConfig } from "./client";
+export {
+  encryptCard,
+  generateAntiFraudId,
+  parsePublicKey,
+  PlainCardData,
+  CardEncryptionPadding,
+} from "./card-crypto";
+export {
+  parsePixCharge,
+  parseCharge,
+  Charge,
+  normalizeChargeStatus,
+  extractChargeId,
+  extractWebhookIdentifiers,
+  PixCharge,
+  ChargeStatus,
+} from "./parsers";
 export { DivipayApiError } from "./errors";
 export {
   parseWebhookPayload,

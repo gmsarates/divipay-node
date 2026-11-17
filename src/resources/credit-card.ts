@@ -1,5 +1,7 @@
 import { DivipayHttpClient } from "../client";
+import { CardEncryptionPadding, encryptCard, generateAntiFraudId } from "../card-crypto";
 import {
+  ChargeCreditCardInput,
   ConsultCreditCardChargeResponse,
   CreateCreditCardChargeInput,
   CreateCreditCardChargeResponse,
@@ -12,8 +14,48 @@ import {
   SaveCreditCardResponse,
 } from "../types/credit-card";
 
+/** Por quanto tempo a chave pública fica em cache (ms). */
+const PUBLIC_KEY_TTL_MS = 10 * 60 * 1000;
+
+export interface CreditCardResourceOptions {
+  /** Padding RSA do cartão criptografado. Padrão: "oaep". */
+  padding?: CardEncryptionPadding;
+}
+
 export class CreditCardResource {
-  constructor(private readonly client: DivipayHttpClient) {}
+  private cachedKey: { value: string; expiresAt: number } | null = null;
+
+  constructor(
+    private readonly client: DivipayHttpClient,
+    private readonly options: CreditCardResourceOptions = {},
+  ) {}
+
+  /**
+   * Cobra um cartão a partir dos dados em claro: busca a chave pública
+   * (com cache), criptografa o cartão (`encryptedCard`), gera o
+   * `antiFraudId` e chama `create`. Os dados do cartão só passam pelo
+   * processo que chama esta função — não são guardados nem registrados.
+   *
+   * Dados em claro (`cardNumber` etc.) também seguem no corpo, como exige o
+   * tipo `CardInformation`; a DiviPay ainda não confirmou se aceita só o
+   * `encryptedCard`.
+   */
+  async charge(input: ChargeCreditCardInput): Promise<CreateCreditCardChargeResponse> {
+    const { antiFraudId, ...plain } = input.card;
+    const encryptedCard = encryptCard(plain, await this.cardPublicKey(), this.options.padding);
+    return this.create({
+      ...input,
+      itens: input.itens.map((item) => ({ ...item, feePercent: item.feePercent ?? 0 })),
+      card: { ...plain, encryptedCard, antiFraudId: antiFraudId ?? generateAntiFraudId() },
+    });
+  }
+
+  private async cardPublicKey(): Promise<string> {
+    if (this.cachedKey && this.cachedKey.expiresAt > Date.now()) return this.cachedKey.value;
+    const { public_key } = await this.publicKey();
+    this.cachedKey = { value: public_key, expiresAt: Date.now() + PUBLIC_KEY_TTL_MS };
+    return public_key;
+  }
 
   /**
    * Descobre qual provedor de cartão está configurado na conta
@@ -28,7 +70,7 @@ export class CreditCardResource {
     });
   }
 
-  /** Chave pública da PagSeguro, usada para validar o cartão com o emissor. */
+  /** Chave pública RSA, usada para criptografar o cartão (`encryptedCard`). */
   publicKey(): Promise<CreditCardPublicKeyResponse> {
     return this.client.request<CreditCardPublicKeyResponse>({
       method: "GET",

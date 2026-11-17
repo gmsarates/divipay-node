@@ -1,5 +1,10 @@
 import { DivipayHttpClient } from "../client";
-import { CreatePixChargeInput, PixChargeResponse, RefundPixChargeParams } from "../types/pix";
+import { parsePixCharge } from "../parsers";
+import {
+  CreatePixChargeInput,
+  PixChargeResponse,
+  RefundPixChargeParams,
+} from "../types/pix";
 
 export class PixResource {
   constructor(private readonly client: DivipayHttpClient) {}
@@ -11,19 +16,23 @@ export class PixResource {
    * webhook configurado na conta.
    */
   create(input: CreatePixChargeInput): Promise<PixChargeResponse> {
-    return this.client.request<PixChargeResponse>({
-      method: "POST",
-      url: "/api/charge/pix",
-      data: input,
-    });
+    return this.client
+      .request<unknown>({
+        method: "POST",
+        url: "/api/charge/pix",
+        data: input,
+      })
+      .then(parsePixCharge);
   }
 
   /** Consulta o status de uma cobrança Pix (GET /api/charge/{chargeId}/pix). */
   consult(chargeId: string): Promise<PixChargeResponse> {
-    return this.client.request<PixChargeResponse>({
-      method: "GET",
-      url: `/api/charge/${chargeId}/pix`,
-    });
+    return this.client
+      .request<unknown>({
+        method: "GET",
+        url: `/api/charge/${chargeId}/pix`,
+      })
+      .then(parsePixCharge);
   }
 
   /**
@@ -31,10 +40,12 @@ export class PixResource {
    * Só é possível cancelar antes do pagamento.
    */
   cancel(chargeId: string): Promise<PixChargeResponse> {
-    return this.client.request<PixChargeResponse>({
-      method: "DELETE",
-      url: `/api/charge/${chargeId}/pix`,
-    });
+    return this.client
+      .request<unknown>({
+        method: "DELETE",
+        url: `/api/charge/${chargeId}/pix`,
+      })
+      .then(parsePixCharge);
   }
 
   /**
@@ -42,14 +53,22 @@ export class PixResource {
    * O valor volta para a conta do pagador; se enviado para a conta
    * principal (`mainRefund: true`), as taxas são reaplicadas.
    */
-  refund(chargeId: string, params: RefundPixChargeParams = {}): Promise<PixChargeResponse> {
-    return this.client.request<PixChargeResponse>({
-      method: "PUT",
-      url: `/api/charge/${chargeId}/pix/refund`,
-      params: {
-        main_refund: params.mainRefund !== undefined ? String(params.mainRefund) : undefined,
-        amount: params.amount,
-      },
-    });
+  refund(
+    chargeId: string,
+    params: RefundPixChargeParams = {},
+  ): Promise<PixChargeResponse> {
+    return this.client
+      .request<unknown>({
+        method: "PUT",
+        url: `/api/charge/${chargeId}/pix/refund`,
+        params: {
+          main_refund:
+            params.mainRefund !== undefined
+              ? String(params.mainRefund)
+              : undefined,
+          amount: params.amount,
+        },
+      })
+      .then(parsePixCharge);
   }
 }

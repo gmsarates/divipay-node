@@ -1,3 +1,4 @@
+import type { PixCharge } from "../parsers";
 import { ChargeItem, ClientInformation } from "./common";
 
 /** Quem absorve a taxa da cobrança Pix quando ela é paga na modalidade cartão. */
@@ -32,13 +33,10 @@ export interface CreatePixChargeInput {
 }
 
 /**
- * A DiviPay não publica o schema de resposta de criação/consulta de cobrança
- * Pix no OpenAPI (apenas a descrição textual do endpoint). O retorno é
- * tipado de forma aberta aqui — inspecione a resposta real (ex: logando
- * `charge.raw`) e estenda esse tipo no seu projeto se quiser algo mais
- * estrito.
+ * Cobrança Pix interpretada pela lib (a DiviPay não publica o schema da
+ * resposta). A resposta original fica em `raw`.
  */
-export type PixChargeResponse = Record<string, unknown>;
+export type PixChargeResponse = PixCharge;
 
 /** Query params de PUT /api/charge/{chargeId}/pix/refund. */
 export interface RefundPixChargeParams {

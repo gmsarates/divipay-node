@@ -1,3 +1,4 @@
+import type { PlainCardData } from "../card-crypto";
 import {
   ClientInformation,
   CreditCardChargeItem,
@@ -84,7 +85,8 @@ export interface CreateCreditCardChargeInput {
   installments: number;
   itens: CreditCardChargeItem[];
   card: CardInformation;
-  client: ClientInformation;
+  /** Para cartão a DiviPay exige o IP do pagador (`ip`). */
+  client: ClientInformation & { ip: string };
   shipping?: ShippingAddressInformation;
 }
 
@@ -142,3 +144,14 @@ export interface RefundCreditCardChargeResponse {
   message?: string;
   amountRefunded?: number;
 }
+
+/**
+ * Corpo de `creditCard.charge`: igual ao de `create`, mas com o cartão em
+ * claro. A lib busca a chave pública, gera o `encryptedCard` e o
+ * `antiFraudId` (se não informado) e envia tudo à DiviPay.
+ */
+export type ChargeCreditCardInput = Omit<CreateCreditCardChargeInput, "card" | "itens"> & {
+  /** `feePercent` é opcional aqui e vai como 0 quando omitido. */
+  itens: Array<Omit<CreditCardChargeItem, "feePercent"> & { feePercent?: number }>;
+  card: PlainCardData & { antiFraudId?: string };
+};

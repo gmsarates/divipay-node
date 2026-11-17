@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig, isAxiosError } from "axios";
+import { CardEncryptionPadding } from "./card-crypto";
 import { DivipayAuthManager } from "./auth-manager";
 import { DivipayApiError } from "./errors";
 import { LoginResponse } from "./types/auth";
@@ -25,6 +26,8 @@ export interface DivipayClientConfig {
    * pela API para decidir quando reautenticar. Padrão: 60s.
    */
   refreshMarginSeconds?: number;
+  /** Padding RSA do cartão criptografado em `creditCard.charge`. Padrão: "oaep". */
+  cardPadding?: CardEncryptionPadding;
 }
 
 /**

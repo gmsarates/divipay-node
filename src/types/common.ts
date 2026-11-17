@@ -38,7 +38,7 @@ export interface ChargeItem {
   feePercent: number;
 }
 
-/** Item de uma cobrança de cartão de crédito (feePercent é opcional aqui). */
+/** Item de uma cobrança de cartão de crédito (feePercent é exigido pela API). */
 export interface CreditCardChargeItem {
   /** Nome do item. Máximo de 255 caracteres. */
   name: string;
@@ -46,8 +46,8 @@ export interface CreditCardChargeItem {
   quantity: number;
   /** Valor unitário do item. */
   unitPrice: number;
-  /** Percentual da taxa de split. Opcional. */
-  feePercent?: number;
+  /** Percentual da taxa de split. A API exige o campo, mesmo sem split (use 0). */
+  feePercent: number;
 }
 
 /** Endereço de entrega, exigido em cobranças de link e cartão de crédito. */

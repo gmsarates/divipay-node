@@ -4,15 +4,26 @@
   "description": "Cliente Node/TypeScript nao-oficial para a API da DiviPay, focado em cobrancas automatizadas (PIX, cartao de credito, Mercado Pago, lotes e webhooks).",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepublishOnly": "npm run build",
     "example:pix": "ts-node examples/create-pix-charge.ts",
     "example:card": "ts-node examples/create-card-charge.ts",
-    "example:webhook": "ts-node examples/webhook-server.ts"
+    "example:webhook": "ts-node examples/webhook-server.ts",
+    "build:dev": "npm run build && yalc push",
+    "test": "npm run build && node --test test/*.test.js"
   },
-  "keywords": ["divipay", "pix", "cartao-de-credito", "pagamentos", "webhook", "cobranca"],
+  "keywords": [
+    "divipay",
+    "pix",
+    "cartao-de-credito",
+    "pagamentos",
+    "webhook",
+    "cobranca"
+  ],
   "author": "",
   "license": "UNLICENSED",
   "dependencies": {

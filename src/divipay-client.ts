@@ -39,7 +39,7 @@ export class DivipayClient {
   constructor(config: DivipayClientConfig) {
     this.http = new DivipayHttpClient(config);
     this.pix = new PixResource(this.http);
-    this.creditCard = new CreditCardResource(this.http);
+    this.creditCard = new CreditCardResource(this.http, { padding: config.cardPadding });
     this.mercadoPago = new MercadoPagoResource(this.http);
     this.charges = new ChargesResource(this.http);
     this.customers = new CustomersResource(this.http);

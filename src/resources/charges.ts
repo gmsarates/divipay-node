@@ -1,4 +1,5 @@
 import { DivipayHttpClient } from "../client";
+import { Charge, parseCharge } from "../parsers";
 import {
   ChargeBatchInput,
   ChargeBatchItemsResponse,
@@ -22,12 +23,18 @@ export class ChargesResource {
     });
   }
 
-  /** Consulta uma cobrança (independente do meio de pagamento). */
-  consult(chargeId: string): Promise<InvoiceChargeResponse> {
-    return this.client.request<InvoiceChargeResponse>({
-      method: "GET",
-      url: `/api/charge/${chargeId}`,
-    });
+  /**
+   * Consulta uma cobrança de qualquer tipo (Pix, cartão ou link) em GET /api/charge/{chargeId}. É a rota
+   * recomendada para acompanhar pagamentos: o formato da resposta é o mesmo para todos os meios.
+   * (`pix.consult` e `creditCard.consult` usam rotas específicas por tipo.)
+   */
+  consult(chargeId: string): Promise<Charge> {
+    return this.client
+      .request<unknown>({
+        method: "GET",
+        url: `/api/charge/${chargeId}`,
+      })
+      .then(parseCharge);
   }
 
   /** Cancela uma cobrança. Só é possível antes do pagamento. */
@@ -60,7 +67,9 @@ export class ChargesResource {
   }
 
   /** Valida um lote item a item sem criar ou enfileirar nada (dry-run). */
-  validateBatch(input: ChargeBatchInput): Promise<ChargeBatchValidationResponse> {
+  validateBatch(
+    input: ChargeBatchInput,
+  ): Promise<ChargeBatchValidationResponse> {
     return this.client.request<ChargeBatchValidationResponse>({
       method: "POST",
       url: "/api/charge/batch/validate",
